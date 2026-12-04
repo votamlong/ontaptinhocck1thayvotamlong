@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ĐỀ CƯƠNG ÔN TẬP TIN HỌC 6 CUỐI HỌC KÌ 1</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    
+    header { background: #fff; padding: 24px 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-top: 6px solid var(--primary); text-align: center; }
+    header h1 { font-size: 1.4rem; color: #0f172a; margin-bottom: 8px; text-transform: uppercase; }
+    header p { font-size: 0.95rem; color: #64748b; }
+
+    .card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); transition: all 0.2s ease; }
+    .card-title { font-weight: 700; font-size: 1.15rem; color: var(--primary); margin-bottom: 12px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    select, input[type="text"] { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    select:focus, input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    
+    .q-item { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px dashed var(--border); }
+    .q-item:last-child { border-bottom: none; }
+    .q-title { font-weight: 600; font-size: 0.98rem; margin-bottom: 12px; line-height: 1.5; }
+    
+    /* Trắc nghiệm lựa chọn */
+    .options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .option-label { display: flex; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: background 0.15s; font-size: 0.95rem; }
+    .option-label:hover { background: #f1f5f9; }
+    .option-label input { margin-right: 12px; transform: scale(1.15); }
+
+    /* Bảng Đúng/Sai */
+    .tf-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+    .tf-table th, .tf-table td { border: 1px solid var(--border); padding: 10px; }
+    .tf-table th { background: #f8fafc; font-weight: 600; text-align: center; }
+    .tf-table td:first-child { width: 70%; line-height: 1.4; }
+    .tf-center { text-align: center; width: 15%; cursor: pointer; }
+    .tf-center input { cursor: pointer; transform: scale(1.2); }
+
+    /* Điền khuyết */
+    .fill-input { width: 100%; max-width: 400px; padding: 8px 12px; margin-top: 6px; }
+
+    /* Thông báo kết quả trực tiếp */
+    .feedback { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: 500; }
+    .ans-correct { background-color: #ecfdf5 !important; border-color: var(--success) !important; color: #065f46; }
+    .ans-wrong { background-color: #fef2f2 !important; border-color: var(--danger) !important; color: #991b1b; }
+
+    .btn-submit { display: block; width: 100%; max-width: 320px; margin: 30px auto; padding: 14px 28px; background: var(--primary); color: white; border: none; border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transition: background 0.2s; }
+    .btn-submit:hover { background: var(--primary-hover); }
+    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Modal kết quả */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+    .modal-content { background: white; border-radius: 16px; max-width: 450px; width: 100%; padding: 24px; text-align: center; animation: pop 0.25s ease-out; }
+    @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-score { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 12px 0; }
+    .modal-details { text-align: left; background: #f1f5f9; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; }
+    .modal-details p { margin-bottom: 6px; }
+    .modal-btn { padding: 10px 24px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem; }
+
+    @media (min-width: 768px) {
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .options { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>ĐỀ CƯƠNG ÔN TẬP TIN HỌC 6 CUỐI HỌC KÌ 1</h1>
+      <p>Hệ thống tự động chấm điểm và hỗ trợ giải thích trực quan</p>
+    </header>
+
+    <!-- THÔNG TIN HỌC SINH -->
+    <div class="card">
+      <div class="card-title">THÔNG TIN HỌC SINH</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="selectClass">Chọn Lớp *</label>
+          <select id="selectClass" onchange="onClassChange()">
+            <option value="">-- Đang tải danh sách lớp... --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="selectStudent">Chọn Họ và Tên *</label>
+          <select id="selectStudent" disabled>
+            <option value="">-- Vui lòng chọn lớp trước --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <form id="quizForm" onsubmit="event.preventDefault(); handleSubmit();">
+      
+      <!-- PHẦN I: TRẮC NGHIỆM -->
+      <div class="card">
+        <div class="card-title">PHẦN I (3.0 điểm). Câu trắc nghiệm nhiều phương án lựa chọn (12 câu)</div>
+        <div id="part1Container"></div>
+      </div>
+
+      <!-- PHẦN II: ĐÚNG / SAI -->
+      <div class="card">
+        <div class="card-title">PHẦN II (4.0 điểm). Câu hỏi trắc nghiệm Đúng/Sai (4 câu)</div>
+        <div id="part2Container"></div>
+      </div>
+
+      <!-- PHẦN III: TỰ LUẬN / ĐIỀN KHUYẾT -->
+      <div class="card">
+        <div class="card-title">PHẦN III (3.0 điểm). Tự luận / Điền khuyết (16 câu)</div>
+        <div id="part3Container"></div>
+      </div>
+
+      <button type="submit" id="btnSubmit" class="btn-submit">NỘP BÀI THI</button>
+    </form>
+  </div>
+
+  <!-- POPUP KẾT QUẢ -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-content">
+      <h2>KẾT QUẢ BÀI LÀM</h2>
+      <div class="modal-score" id="scoreDisplay">0.0</div>
+      <div class="modal-details">
+        <p><strong>Phần I (Trắc nghiệm):</strong> <span id="scoreP1"></span> / 3.0 điểm</p>
+        <p><strong>Phần II (Đúng/Sai):</strong> <span id="scoreP2"></span> / 4.0 điểm</p>
+        <p><strong>Phần III (Điền khuyết):</strong> <span id="scoreP3"></span> / 3.0 điểm</p>
+      </div>
+      <p style="margin-bottom: 16px; font-size: 0.9rem; color: #64748b;">
+        Em hãy nhấn nút bên dưới để xem lại chi tiết bài làm, đáp án đúng và lời giải thích!
+      </p>
+      <button class="modal-btn" onclick="closeModal()">Xem chi tiết bài làm</button>
+    </div>
+  </div>
+
+  <script>
+    // THAY ĐƯỜNG LINK WEB APP URL CỦA THẦY VÀO ĐÂY
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/DÁN_MÃ_TRIỂN_KHAI_CỦA_THẦY_VÀO_ĐÂY/exec';
+
+    let dbClasses = {};
+
+    const examData = {
+      part1: [
+        { id: 1, q: "Thiết bị nào sau đây là thiết bị đầu cuối trong một hệ thống mạng máy tính?", options: ["Máy in", "Bộ chuyển mạch (Switch)", "Bộ định tuyến (Router)", "Cáp mạng xoắn đôi"] },
+        { id: 2, q: "Lợi ích chủ yếu của việc kết nối các máy tính và máy in thành mạng trong văn phòng nhà trường là gì?", options: ["Tăng dung lượng bộ nhớ RAM của từng máy tính", "Dùng chung thiết bị và chia sẻ dữ liệu dễ dàng giữa các máy", "Ngăn chặn triệt để 100% virus xâm nhập từ ngoài vào", "Giúp máy tính có thể tự động làm bài tập thay cho học sinh"] },
+        { id: 3, q: "Trong phòng thực hành máy tính của trường, thầy cô nên ưu tiên giải pháp kết nối nào để đảm bảo đường truyền ổn định nhất cho toàn bộ các máy tính để bàn cố định?", options: ["Mạng không dây sử dụng sóng Bluetooth", "Mạng có dây dùng cáp mạng kết nối qua Switch", "Mạng dữ liệu di động 4G phát từ điện thoại", "Mạng vệ tinh chuyên dụng tầm xa"] },
+        { id: 4, q: "Internet là gì?", options: ["Mạng liên kết các mạng máy tính trên phạm vi toàn cầu", "Mạng máy tính nội bộ trong phạm vi một trường học", "Hệ thống phần mềm dùng để soạn thảo và in ấn văn bản", "Thiết bị phần cứng dùng để phát sóng không dây"] },
+        { id: 5, q: "Đặc điểm nào của Internet thể hiện rõ nhất sự khác biệt so với các phương tiện truyền thông một chiều truyền thống (như truyền hình, phát thanh)?", options: ["Chỉ cung cấp duy nhất dữ liệu dạng văn bản đơn giản", "Có một cơ quan duy nhất trên thế giới toàn quyền quản lý", "Tính tương tác: người dùng có thể tức thời gửi, nhận và chia sẻ thông tin", "Luôn luôn miễn phí cước sử dụng đối với mọi người dân"] },
+        { id: 6, q: "Ứng dụng dịch vụ Internet nào sau đây phù hợp nhất giúp các bạn học sinh tổ chức thảo luận nhóm và học trực tuyến từ xa khi không thể đến lớp?", options: ["Phần mềm vẽ tranh Paint cài sẵn trên máy tính", "Trình phát nhạc ngoại tuyến Windows Media Player", "Phòng họp trực tuyến (Google Meet / Zoom) kết hợp ứng dụng nhắn tin số", "Trình gõ tiếng Việt Unikey"] },
+        { id: 7, q: "Phần mềm được sử dụng để truy cập và xem nội dung các trang thông tin trên mạng Internet được gọi là gì?", options: ["Hệ điều hành", "Trình duyệt web", "Trình biên dịch ngôn ngữ máy", "Phần mềm bảng tính điện tử"] },
+        { id: 8, q: "Khi rê con trỏ chuột vào một dòng chữ hoặc hình ảnh trên trang web, nếu con trỏ chuyển từ dạng mũi tên sang hình bàn tay có ngón trỏ chỉ lên, điều đó cho biết đối tượng đó là:", options: ["Văn bản thuần túy không thể nhấp vào", "Đoạn mã bị lỗi hệ thống của trình duyệt", "Siêu liên kết (link) dẫn tới nội dung hoặc trang web khác", "Hình ảnh đồ họa trang trí cố định"] },
+        { id: 9, q: "Khi tìm kiếm tài liệu học tập, địa chỉ website nào dưới đây thường mang độ tin cậy và tính xác thực cao nhất về mặt kiến thức chuẩn mực?", options: ["diendan-gameonline.net", "tintuc-giaitri-hongbien.xyz", "moet.gov.vn (Cổng thông tin Bộ Giáo dục và Đào tạo)", "blogcanhan-chiase123.tk"] },
+        { id: 10, q: "Kết quả trả về của một máy tìm kiếm (như Google, Bing) sau khi người dùng nhập từ khóa thường hiển thị dưới dạng nào?", options: ["Tự động tải về toàn bộ các tệp tin nén trong ổ cứng", "Danh sách các liên kết trỏ đến trang web liên quan chứa văn bản, hình ảnh hoặc video", "Duy nhất một văn bản tóm tắt cố định không có đường dẫn", "Giao diện chương trình soạn thảo văn bản Word"] },
+        { id: 11, q: "Đặt từ khóa tìm kiếm vào trong cặp dấu ngoặc kép (ví dụ: \"vai trò của tầng ozon\") có tác dụng chính là gì?", options: ["Mở rộng phạm vi tìm kiếm sang tất cả các ngôn ngữ khác", "Thu hẹp phạm vi tìm kiếm, máy sẽ tìm chính xác cụm từ khớp nguyên vẹn thứ tự chữ", "Báo cho máy tìm kiếm biết cụm từ đó chứa mã độc cần chặn", "Đổi giao diện trình duyệt sang chế độ toàn màn hình"] },
+        { id: 12, q: "Khi tiếp nhận kết quả trả về từ công cụ tìm kiếm hoặc đoạn văn do AI tự động tổng hợp, thao tác nào thể hiện tính trách nhiệm và cẩn trọng của học sinh?", options: ["Sao chép toàn bộ nguyên văn nộp cho thầy cô mà không cần đọc lại", "Chia sẻ ngay lập tức lên mạng xã hội để tăng lượt xem", "Đọc, phân tích, đối chiếu lại với SGK và nguồn tin chính thống từ các tên miền uy tín", "Xóa bỏ hoàn toàn bài tập vì máy tính trả về quá nhiều kết quả"] }
+      ],
+      part2: [
+        {
+          id: 1,
+          context: "Một thư viện trường học trang bị 10 máy tính để bàn, 2 máy in văn bản và hệ thống mạng nội bộ có gắn bộ định tuyến không dây (Wireless Router). Bạn An và các bạn đang cùng nhau tìm hiểu cách vận hành các thiết bị này.",
+          items: [
+            { k: 'a', text: "Máy tính để bàn và máy in trong thư viện đều thuộc nhóm các thiết bị đầu cuối của mạng." },
+            { k: 'b', text: "Để hai máy tính trong thư viện có thể in chung một máy in, bắt buộc phải cắm rút dây cáp USB trực tiếp qua lại giữa các máy mà mạng không thể hỗ trợ." },
+            { k: 'c', text: "Nhờ có bộ định tuyến không dây (Wifi), thủ thư có thể cầm máy tính xách tay di chuyển giữa các kệ sách để kiểm kê sách mà vẫn giữ được kết nối mạng liên tục." },
+            { k: 'd', text: "Robot hút bụi thông minh tự di chuyển làm sạch thư viện có thể tự ra quyết định độc lập hoàn toàn mà không cần đến chương trình lập trình hay sự giám sát, điều khiển của con người." }
+          ]
+        },
+        {
+          id: 2,
+          context: "Lớp 6A được giao nhiệm vụ thực hiện một dự án học tập trực tuyến. Các bạn cùng thảo luận về việc sử dụng Internet và các công cụ công nghệ số để hỗ trợ hoàn thành bài thuyết trình của nhóm.",
+          items: [
+            { k: 'a', text: "Internet là mạng máy tính công cộng toàn cầu, không thuộc quyền sở hữu riêng của bất kì một cá nhân hay tổ chức nào trên thế giới." },
+            { k: 'b', text: "Người dùng chỉ có thể tiếp nhận thông tin thụ động từ Internet tương tự như khi xem một bản tin thời sự phát sóng trên tivi." },
+            { k: 'c', text: "Cùng một thông tin bài học, các bạn trong nhóm có thể trao đổi tức thì, gửi tệp bài làm và bình luận đóng góp ý kiến qua thư điện tử hoặc nền tảng học tập số." },
+            { k: 'd', text: "Khi gặp một câu hỏi mở của bài tập, học sinh có thể sử dụng chatbot AI hoặc công cụ tìm kiếm để tham khảo gợi ý, sau đó tự tổng hợp và viết lại bài theo cách hiểu của mình thay vì lạm dụng chép nguyên văn." }
+          ]
+        },
+        {
+          id: 3,
+          context: "Trong tiết thực hành khai thác thông tin trên World Wide Web (WWW), bạn Khoa mở trình duyệt Google Chrome để tra cứu thông tin dự báo thời tiết và tài liệu học tập lớp 6.",
+          items: [
+            { k: 'a', text: "Google Chrome, Cốc Cốc, Mozilla Firefox là tên của các trang web thông tin trực tuyến chứ không phải là trình duyệt web." },
+            { k: 'b', text: "Trang chủ (Homepage) của một website là trang đầu tiên được mở ra khi người dùng nhập địa chỉ website đó vào thanh địa chỉ của trình duyệt." },
+            { k: 'c', text: "Khi muốn quay lại trang web vừa xem trước đó, Khoa chỉ cần nháy vào nút mũi tên quay lại (Back) trên thanh điều hướng của trình duyệt web." },
+            { k: 'd', text: "Để lưu trữ các trang web học tập bổ ích nhằm mở lại nhanh chóng vào lần sau mà không cần ghi nhớ địa chỉ dài, Khoa nên nháy vào biểu tượng ngôi sao để thêm vào thanh đánh dấu (Bookmarks bar)." }
+          ]
+        },
+        {
+          id: 4,
+          context: "Minh được giao nhiệm vụ chuẩn bị bài thuyết trình về chủ đề \"Bảo vệ môi trường và tầng ozon\". Minh sử dụng máy tìm kiếm Google trên máy tính để thu thập tư liệu và hình ảnh minh họa.",
+          items: [
+            { k: 'a', text: "Khi nhập từ khóa trên máy tìm kiếm, kết quả trả về chỉ có thể là tài liệu chữ (văn bản) chứ không thể tìm kiếm dạng hình ảnh hay video." },
+            { k: 'b', text: "Việc chọn từ khóa ngắn gọn, mang tính đại diện chính xác cho nội dung cần tìm sẽ giúp kết quả tìm kiếm sát với mục đích hơn." },
+            { k: 'c', text: "Minh nhấp chuột vào thẻ \"Hình ảnh\" trên giao diện Google để lọc riêng các bức ảnh tư liệu về tầng ozon, sau đó nháy nút phải chuột vào ảnh và chọn \"Lưu hình ảnh thành...\" để lưu về máy tính." },
+            { k: 'd', text: "Do thông tin trên Internet và các đoạn trả lời tóm tắt của AI luôn bảo đảm độ chính xác tuyệt đối 100%, Minh hoàn toàn có thể trích dẫn tất cả dữ liệu từ bất kì trang blog ẩn danh nào mà không cần kiểm tra lại tác giả hay nguồn gốc." }
+          ]
+        }
+      ],
+      part3: [
+        { id: 1, q: "Người sử dụng muốn máy tính cá nhân hoặc điện thoại của mình truy cập được Internet thì cần phải đăng kí với nhà cung cấp dịch vụ Internet, viết tắt theo tiếng Anh là (...)." },
+        { id: 2, q: "Internet là một mạng công cộng liên kết các mạng máy tính trên khắp (...)." },
+        { id: 3, q: "Khác với tính chất truyền tin một chiều của truyền hình hay báo in truyền thống, Internet có tính (...) cao vì cho phép người dùng có thể tức thời vừa nhận vừa gửi phản hồi, bình luận hoặc chia sẻ dữ liệu." },
+        { id: 4, q: "Để tổ chức thảo luận nhóm trực tuyến phục vụ học tập từ xa mà không cần gặp mặt trực tiếp, học sinh thường sử dụng các dịch vụ phòng họp trực tuyến như Zoom hoặc Google (...)." },
+        { id: 5, q: "Trang thông tin mở ra đầu tiên khi người dùng truy cập vào một website được gọi là (...) của website đó." },
+        { id: 6, q: "Khi đang duyệt web, để quay trở lại trang web vừa xem ngay trước đó, em nháy chuột vào nút lệnh (...) (mũi tên hướng sang trái) trên thanh điều hướng của trình duyệt." },
+        { id: 7, q: "Để lưu lại địa chỉ của những trang web học tập bổ ích (như Wikipedia, VTV7) giúp truy cập lại nhanh chóng lần sau mà không phải gõ lại địa chỉ, em thêm trang đó vào thanh (...) của trình duyệt." },
+        { id: 8, q: "Khi tìm kiếm thông tin tài liệu chính thống của các cơ quan quản lý nhà nước Việt Nam, em nên ưu tiên lựa chọn các website có phần mở rộng (đuôi tên miền) là (...)." },
+        { id: 9, q: "Website đặc biệt hỗ trợ người sử dụng tra cứu, tìm kiếm thông tin nhanh chóng trên Internet thông qua các từ khóa được gọi là (...)." },
+        { id: 10, q: "Khi tìm kiếm thông tin về chủ đề bảo vệ tầng ozon, từ hoặc cụm từ ngắn gọn, đặc trưng đại diện cho nội dung cần tìm do người dùng nhập vào ô tìm kiếm được gọi là (...)." },
+        { id: 11, q: "Trên trang kết quả tìm kiếm của Google, để chỉ xem và thu thập các tệp tranh ảnh minh họa cho bài thuyết trình, em nháy chuột vào mục lọc kết quả có tên là (...)." },
+        { id: 12, q: "Để thu hẹp phạm vi và yêu cầu máy tìm kiếm trả về danh sách liên kết chứa chính xác trọn vẹn cụm từ tra cứu, em cần đặt cụm từ đó trong cặp (...)." },
+        { id: 13, q: "Thiết bị dùng để kết nối các máy tính với nhau trong mạng có dây nhằm tập trung và truyền tải dữ liệu giữa các máy được gọi là (...)." },
+        { id: 14, q: "Trên các trang web, văn bản hoặc hình ảnh có gắn đường dẫn giúp người dùng chuyển hướng nhanh sang một trang web khác khi nhấp chuột vào được gọi là (...)." },
+        { id: 15, q: "Khi muốn lưu hình ảnh từ một trang web về máy tính, em nháy nút phải chuột vào hình ảnh rồi chọn lệnh (...)." },
+        { id: 16, q: "Khi thu thập thông tin từ Internet, để đảm bảo độ tin cậy của bài làm, học sinh cần đối chiếu thông tin với các nguồn tin chính thống và tài liệu như (...)." }
+      ]
+    };
+
+    window.onload = async function() {
+      renderQuestions();
+      await loadClassesAndStudents();
+    };
+
+    async function loadClassesAndStudents() {
+      const classSelect = document.getElementById('selectClass');
+      try {
+        const response = await fetch(`${GAS_WEB_APP_URL}?action=getStudents`);
+        const resJson = await response.json();
+
+        if (!resJson.success) {
+          throw new Error(resJson.error || "Lỗi máy chủ Google");
+        }
+
+        dbClasses = resJson.data;
+        classSelect.innerHTML = '<option value="">-- Chọn Lớp --</option>';
+        const classes = Object.keys(dbClasses);
+        if (classes.length === 0) {
+          classSelect.innerHTML = '<option value="">(Không tìm thấy lớp học)</option>';
+          return;
+        }
+        classes.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          classSelect.appendChild(opt);
+        });
+      } catch (err) {
+        classSelect.innerHTML = '<option value="">-- Lỗi tải danh sách lớp --</option>';
+        alert("Không thể tải danh sách lớp từ Google Sheet: " + err.message);
+      }
+    }
+
+    function onClassChange() {
+      const className = document.getElementById('selectClass').value;
+      const studentSelect = document.getElementById('selectStudent');
+      studentSelect.innerHTML = '<option value="">-- Chọn Học Sinh --</option>';
+      
+      if (!className || !dbClasses[className]) {
+        studentSelect.disabled = true;
+        return;
+      }
+
+      studentSelect.disabled = false;
+      dbClasses[className].forEach((st, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${st.stt} - ${st.name}`;
+        studentSelect.appendChild(opt);
+      });
+    }
+
+    function renderQuestions() {
+      const p1Box = document.getElementById('part1Container');
+      examData.part1.forEach(item => {
+        const letters = ['A', 'B', 'C', 'D'];
+        let optHtml = '';
+        item.options.forEach((opt, idx) => {
+          const l = letters[idx];
+          optHtml += `
+            <label class="option-label" id="lbl_p1_${item.id}_${l}">
+              <input type="radio" name="p1_${item.id}" value="${l}">
+              <span><strong>${l}.</strong> ${opt}</span>
+            </label>
+          `;
+        });
+        p1Box.innerHTML += `
+          <div class="q-item" id="q_p1_${item.id}">
+            <div class="q-title"><strong>Câu ${item.id}:</strong> ${item.q}</div>
+            <div class="options">${optHtml}</div>
+            <div class="feedback" id="fb_p1_${item.id}"></div>
+          </div>
+        `;
+      });
+
+      const p2Box = document.getElementById('part2Container');
+      examData.part2.forEach(group => {
+        let rows = '';
+        group.items.forEach(it => {
+          rows += `
+            <tr id="row_p2_${group.id}_${it.k}">
+              <td><strong>${it.k})</strong> ${it.text}</td>
+              <td class="tf-center">
+                <input type="radio" name="p2_${group.id}_${it.k}" value="Đúng">
+              </td>
+              <td class="tf-center">
+                <input type="radio" name="p2_${group.id}_${it.k}" value="Sai">
+              </td>
+            </tr>
+          `;
+        });
+
+        p2Box.innerHTML += `
+          <div class="q-item" id="q_p2_${group.id}">
+            <div class="q-title"><strong>Câu ${group.id}:</strong> ${group.context}</div>
+            <table class="tf-table">
+              <thead>
+                <tr>
+                  <th>Ý câu hỏi</th>
+                  <th>Đúng</th>
+                  <th>Sai</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="feedback" id="fb_p2_${group.id}"></div>
+          </div>
+        `;
+      });
+
+      const p3Box = document.getElementById('part3Container');
+      examData.part3.forEach(item => {
+        p3Box.innerHTML += `
+          <div class="q-item" id="q_p3_${item.id}">
+            <div class="q-title"><strong>Câu ${item.id}:</strong> ${item.q}</div>
+            <input type="text" class="fill-input" id="p3_${item.id}" placeholder="Nhập câu trả lời của em tại đây...">
+            <div class="feedback" id="fb_p3_${item.id}"></div>
+          </div>
+        `;
+      });
+    }
+
+    async function handleSubmit() {
+      const classSelect = document.getElementById('selectClass');
+      const studentSelect = document.getElementById('selectStudent');
+
+      if (!classSelect.value) {
+        alert("Vui lòng chọn Lớp học!");
+        classSelect.focus();
+        return;
+      }
+      if (studentSelect.value === "") {
+        alert("Vui lòng chọn Họ và tên học sinh!");
+        studentSelect.focus();
+        return;
+      }
+
+      if (!confirm("Em có chắc chắn muốn nộp bài thi này không?")) return;
+
+      const studentObj = dbClasses[classSelect.value][studentSelect.value];
+      const payload = {
+        studentInfo: {
+          className: classSelect.value,
+          stt: studentObj.stt,
+          name: studentObj.name,
+          rowIndex: studentObj.rowIndex
+        },
+        answers: {
+          part1: {},
+          part2: {},
+          part3: {}
+        }
+      };
+
+      for (let i = 1; i <= 12; i++) {
+        const rad = document.querySelector(`input[name="p1_${i}"]:checked`);
+        payload.answers.part1[i] = rad ? rad.value : null;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        payload.answers.part2[i] = {};
+        ['a', 'b', 'c', 'd'].forEach(k => {
+          const rad = document.querySelector(`input[name="p2_${i}_${k}"]:checked`);
+          payload.answers.part2[i][k] = rad ? rad.value : null;
+        });
+      }
+
+      for (let i = 1; i <= 16; i++) {
+        const val = document.getElementById(`p3_${i}`).value;
+        payload.answers.part3[i] = val.trim();
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = "ĐANG CHẤM ĐIỂM & LƯU BÀI...";
+
+      try {
+        // Dùng text/plain để tránh lỗi CORS Preflight OPTIONS của Google Apps Script
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const res = await response.json();
+        onGraded(res, btn);
+      } catch (err) {
+        alert("Lỗi kết nối khi nộp bài: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "NỘP BÀI THI";
+      }
+    }
+
+    function onGraded(res, btn) {
+      if (!res.success) {
+        alert("Có lỗi xảy ra: " + res.error);
+        btn.disabled = false;
+        btn.textContent = "NỘP BÀI THI";
+        return;
+      }
+
+      document.getElementById('scoreDisplay').textContent = res.scores.total + " đ";
+      document.getElementById('scoreP1').textContent = res.scores.part1;
+      document.getElementById('scoreP2').textContent = res.scores.part2;
+      document.getElementById('scoreP3').textContent = res.scores.part3;
+      document.getElementById('resultModal').style.display = 'flex';
+
+      document.querySelectorAll('input').forEach(el => el.disabled = true);
+      document.getElementById('selectClass').disabled = true;
+      document.getElementById('selectStudent').disabled = true;
+      btn.style.display = 'none';
+
+      for (let i = 1; i <= 12; i++) {
+        const itemRes = res.results.part1[i];
+        const fb = document.getElementById(`fb_p1_${i}`);
+        fb.style.display = 'block';
+
+        if (itemRes.isCorrect) {
+          fb.className = 'feedback ans-correct';
+          fb.innerHTML = ` Chính xác! Đáp án đúng: <strong>${itemRes.correctAns}</strong>`;
+        } else {
+          fb.className = 'feedback ans-wrong';
+          fb.innerHTML = ` Sai rồi! Lựa chọn của em: <strong>${itemRes.userAns || 'Chưa chọn'}</strong> | Đáp án đúng: <strong>${itemRes.correctAns}</strong>`;
+        }
+
+        ['A', 'B', 'C', 'D'].forEach(l => {
+          const lbl = document.getElementById(`lbl_p1_${i}_${l}`);
+          if (l === itemRes.correctAns) {
+            lbl.style.border = '2px solid var(--success)';
+            lbl.style.backgroundColor = '#ecfdf5';
+          } else if (l === itemRes.userAns && !itemRes.isCorrect) {
+            lbl.style.border = '2px solid var(--danger)';
+            lbl.style.backgroundColor = '#fef2f2';
+          }
+        });
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        ['a', 'b', 'c', 'd'].forEach(k => {
+          const itemRes = res.results.part2[i][k];
+          const row = document.getElementById(`row_p2_${i}_${k}`);
+          if (itemRes.isCorrect) {
+            row.style.backgroundColor = '#ecfdf5';
+          } else {
+            row.style.backgroundColor = '#fef2f2';
+          }
+        });
+
+        const fb = document.getElementById(`fb_p2_${i}`);
+        fb.style.display = 'block';
+        fb.className = 'feedback';
+        fb.style.backgroundColor = '#f8fafc';
+        fb.style.border = '1px solid var(--border)';
+        let expl = "<strong>Đáp án đúng:</strong> ";
+        ['a', 'b', 'c', 'd'].forEach(k => {
+          expl += `<b>${k})</b> ${res.results.part2[i][k].correctAns} &nbsp; `;
+        });
+        fb.innerHTML = expl;
+      }
+
+      for (let i = 1; i <= 16; i++) {
+        const itemRes = res.results.part3[i];
+        const fb = document.getElementById(`fb_p3_${i}`);
+        const inp = document.getElementById(`p3_${i}`);
+        fb.style.display = 'block';
+
+        if (itemRes.isCorrect) {
+          inp.style.border = '2px solid var(--success)';
+          inp.style.backgroundColor = '#ecfdf5';
+          fb.className = 'feedback ans-correct';
+          fb.innerHTML = ` Chính xác!`;
+        } else {
+          inp.style.border = '2px solid var(--danger)';
+          inp.style.backgroundColor = '#fef2f2';
+          fb.className = 'feedback ans-wrong';
+          fb.innerHTML = ` Chưa chính xác! Câu trả lời của em: "<b>${itemRes.userAns || 'Trống'}</b>" <br> Đáp án gợi ý: <b>${itemRes.correctAns}</b>`;
+        }
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').style.display = 'none';
+      window.scrollTo({ top: 300, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
